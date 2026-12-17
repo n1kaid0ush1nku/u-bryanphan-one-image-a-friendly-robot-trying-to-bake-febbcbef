@@ -21,6 +21,18 @@ JPEG, at most 1 MiB and 1024×1024 — and copies it into
 `$MAKEFUN_OUTPUT_DIR` (default `./out`) as `entry.png`. Deterministic:
 the same bytes go out on every run.
 
+## How the validation works
+
+The checker sniffs the format from the leading bytes rather than trusting
+the file name. For a PNG it verifies the eight-byte signature, reads the
+dimensions out of the IHDR chunk, and insists the file ends with an IEND
+chunk so a truncated download cannot pass. For a JPEG it walks the marker
+segments until it finds a frame header (SOF0, SOF1, or SOF2), takes the
+dimensions from there, and requires the end-of-image marker at the tail.
+Either way the picture must be exactly 1024×1024 and no larger than
+1 MiB; anything else exits nonzero with a one-line explanation. The image
+itself is copied byte for byte — never re-encoded, never resized.
+
 ## Files
 
 | File | What it is |
